@@ -29,7 +29,9 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: mobile/package-lock.json
-      - run: npm ci
+      # npm install (not npm ci): the lockfile omits two optional WebAssembly helpers that npm on
+      # macOS skips; npm install fills them in while still honouring the locked versions.
+      - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
       - name: Export static web build
