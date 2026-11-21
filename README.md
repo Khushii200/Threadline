@@ -32,6 +32,8 @@ cd supabase && npm install && npm run validate
 
 ## Web preview
 
+**Live demo:** https://khushii200.github.io/Threadline/
+
 Every push to `main` builds the web app and publishes it to GitHub Pages (`.github/workflows/deploy-web.yml`). Each visitor gets their own demo data, stored in their browser.
 
 ## Status
