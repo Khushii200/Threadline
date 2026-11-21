@@ -26,7 +26,7 @@ export default function Index() {
     );
   }
   if (!session) return <Redirect href="/welcome" />;
-  if (session.activeKind === 'designer') return <Redirect href="/(designer)/home" />;
+  if (session.activeKind === 'designer') return <Redirect href={session.user.onboardedAt ? '/(designer)/home' : '/onboarding'} />;
   if (session.activeKind === 'maker') return <Redirect href="/(maker)/home" />;
   if (session.isOps) return <Redirect href="/ops" />;
   return <Redirect href="/role" />;

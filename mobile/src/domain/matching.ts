@@ -28,9 +28,11 @@ export interface MatchResult {
 
 const TIER_WEIGHT: Record<TrustTier, number> = { network_vouch: 3000, friend_of_circle: 2000, verified: 1000, none: 0 };
 
+/** The craft or service in the brief must be one the maker does; making the same product is not enough. */
 export function craftMatches(maker: MakerProfile, brief: Pick<Brief, 'category' | 'productType'>): boolean {
-  const want = [brief.category, brief.productType].map((s) => s.toLowerCase());
-  return [...maker.crafts, ...maker.services].some((c) => want.some((w) => w.includes(c.toLowerCase()) || c.toLowerCase().includes(w)));
+  const want = brief.category.toLowerCase();
+  if (!want) return false;
+  return maker.crafts.some((c) => c.toLowerCase() === want) || maker.services.some((c) => c.toLowerCase() === want);
 }
 
 export function matchMakers(args: {

@@ -47,8 +47,9 @@ export function budgetCheck(
     };
   }
   const sorted = relevant.map((p) => p.landedPerPiecePaise).sort((a, b) => a - b);
-  const low = percentile(sorted, 0.25);
-  const high = percentile(sorted, 0.75);
+  // Whole rupees: a range shown to people should not pretend to paise precision.
+  const low = Math.round(percentile(sorted, 0.25) / 100) * 100;
+  const high = Math.round(percentile(sorted, 0.75) / 100) * 100;
   const target = brief.targetPricePaise;
   const suggestions: string[] = [];
   let status: BudgetCheckResult['status'];

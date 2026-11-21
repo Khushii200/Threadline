@@ -79,6 +79,18 @@ function Shell() {
           </Stack.Protected>
           <Stack.Protected guard={kind === 'designer'}>
             <Stack.Screen name="(designer)" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="vouch" />
+            <Stack.Screen name="maker/[id]" />
+            <Stack.Screen name="material/[id]" />
+            <Stack.Screen name="circle/[id]" />
+            <Stack.Screen name="guide/[slug]" />
+            <Stack.Screen name="brief/new" />
+            <Stack.Screen name="brief/[id]" />
+            <Stack.Screen name="shortlist/[id]" />
+            <Stack.Screen name="pay/[quoteId]" />
+            <Stack.Screen name="inspect/[id]" />
+            <Stack.Screen name="reorder/[orderId]" />
           </Stack.Protected>
           <Stack.Protected guard={kind === 'maker'}>
             <Stack.Screen name="(maker)" />
@@ -88,6 +100,8 @@ function Shell() {
           </Stack.Protected>
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="account" />
+            <Stack.Screen name="chat/[id]" />
+            <Stack.Screen name="order/[id]" />
           </Stack.Protected>
           <Stack.Screen name="dev" />
         </Stack>

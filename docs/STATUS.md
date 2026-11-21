@@ -1,6 +1,6 @@
 # Threadline — build status
 
-Last updated: 21 Nov 2026 · **Phase 2 (Design system and foundation): complete**
+Last updated: 22 Nov 2026 · **Phase 3 (Designer experience): complete** · Live demo: https://khushii200.github.io/Threadline/
 
 ## How to run
 
@@ -8,7 +8,7 @@ Last updated: 21 Nov 2026 · **Phase 2 (Design system and foundation): complete*
 cd mobile
 npm install
 npx expo start --web        # or: npx expo start  (Android / iOS via Expo dev build)
-npm test                    # 28 domain + seed tests
+npm test                    # 33 tests: domain rules, seed invariants, full designer journey
 npm run typecheck
 ```
 
@@ -49,6 +49,32 @@ cd supabase && npm install && npm run validate
   - The gallery works in dark mode, including the mascot on its cream disc.
 - **Not verified on a physical Android or iOS device.** This machine has no Xcode or Android tooling. Run `npx expo start` with a development build to check on a phone.
 
+## What Phase 3 delivered (designer experience)
+
+| Area | What works |
+|---|---|
+| Onboarding | 8 steps (name, intent, what you make, crafts and materials, city, cohort code, suggested circles, vouch seeding). Everything after your name can be skipped; progress saves. New designers are routed here first. |
+| Vouching | Vouch a maker on Threadline, or invite one who is not (creates an unclaimed page). Labelled "worked together outside Threadline" until an order together makes it order-backed. Blocks self-vouching, duplicates and over-limit outside vouches. |
+| Home | Start a brief, Needs you (opens the right screen), projects, orders in production with whose turn it is, circle recommendations, new work from followed makers, Circle Pulse, recently viewed, saved, guides. |
+| Discover | Maker search with filters (craft, city, MOQ, price, lead time, fabric), sorting, "vouched by my network" with an honest empty-network fallback; Work feed (like, save, follow, Made With tags); materials library with swatch requests; craft-cluster map drawn from real coordinates. |
+| Maker profile | Trust summary, working terms, portfolio, vouches split by order-backed vs outside and by relation to you, order-only reviews, verification checks, follow, save, ask a question, request a quote. Phone hidden until booking. |
+| Messages | Pre-booking chat with phone numbers blocked until booking; order conversations; read state. |
+| Brief builder | 7 short steps, autosaved draft, reference images and tech pack upload (≤10 MB), size split check, optional data-only budget check, fabric-supply choice, run mode. |
+| Shortlist | 3 to 5 makers ranked network → friends of circles → Verified, each labelled why, with fit and misfit lines; requires the craft to match; tells you what is narrowing the search. |
+| Quotes | Waiting state, maker questions with answers, widen-search after the window, like-for-like comparison of up to 3 (price, production, fabric, sample, delivery, other, GST, total, landed per piece, MOQ, lead, validity), incomplete and off-brief flags, best fit with the reason. Declined makers never appear. |
+| Book and pay | Summary where the maker receives the full quote and the fee is separate (first order waived, repeat lower, undecided fees labelled as test values), staged release schedule with optional advance, protected-payment explanation, sandbox UPI / card / net banking, GSTIN check, failure state that takes no money. |
+| Order Thread | Who acts next, 11-step timeline, every stage update, fabric sent, sample approve / request changes (one free revision), delay accept / cancel unstarted part, change request priced by the maker, delivery, protected-payment panel with the full ledger, notes, cancel with a provisional refund preview, review and order-backed vouch, close, reorder. |
+| Inspection and problems | Accept all, or accept the good pieces and report the rest in one step (photos required); only the disputed value is frozen; maker reply; accept fix / refund / ask Threadline; fixed pieces release the frozen amount. |
+| My Book and reorder | Saved makers with last price, quantity, lead time, acceptance and notes; orders and quote records; materials, saved work and circle answers; boards and notes; one-tap reorder with a prefilled brief sent straight to the same maker at the lower repeat fee. |
+| Circles | My circles, suggested circles with reasons, join by code, invite via share sheet, vouch feed, ask the circle, answers, save answers to My Book, members, makers the circle vouches for, leave. |
+| Demo controls | Until the Partner app (Phase 4), labelled buttons act as the maker using the maker's real commands, so every rule and payment step applies. Local demo only. |
+
+**Verified in Phase 3:** 33 automated tests, including a full journey test (brief → shortlist → send → quotes and a hidden decline → failed then successful test payment → every production stage → inspection with faulty pieces → problem → maker fix → refund → review → My Book → reorder, with the ledger balanced at the end) and permission tests (private briefs, self-dealing blocked, phone numbers blocked in pre-booking chat). Clicked through in the browser at phone size with no console errors: draft brief → budget check → shortlist → send → 3 quotes and a decline → compare → failed and successful payment → confirm → fabric → sample → approve → delay → QC → dispatch → delivery → inspection → review and vouch → closed → My Book.
+
+**Bugs found and fixed while testing:** part-acceptance froze money without opening a problem record; the shortlist matched makers who only make the same product; the quote comparison started empty; a delay could set an earlier date; payment and inspection errors appeared off-screen; duplicate screens after send and inspection; a marigold banner breaking the one-marigold-moment rule; nested buttons on maker cards.
+
+**Not in Phase 3 (and why):** trial sample orders (needs a sample-pricing rule; the order type exists in the data model), Managed orders (Phase 5 with Ops; the option is shown but sends as a standard brief for now), Project mode (concept, behind a flag), WhatsApp delivery and translation (no provider chosen).
+
 ## Deviations from the Phase 1 plan (and why)
 
 1. **One Expo app with layered `src/` folders instead of npm workspaces.** `src/domain` is pure TypeScript with no React Native imports, so Edge Functions can import it unchanged, and Metro and monorepo setup risk are avoided.
@@ -59,7 +85,6 @@ cd supabase && npm install && npm run validate
 
 ## Not done yet (by phase)
 
-- **Phase 3 — Designer.** Onboarding steps and vouch seeding, Discover (search, filters, work feed, materials, map), brief builder and budget check, shortlist, waiting, quote compare, trial sample, book and pay (sandbox), Order Thread, inspection, problems and disputes, change and cancel, My Book, reorder, Circles, Messages. These tabs currently show an honest "being built in Phase 3" panel.
 - **Phase 4 — Maker.** Onboarding and verification submission, Requests and the structured quote builder, Orders (confirm, stage updates, samples, delays, dispatch), Payments, Profile and Growth.
 - **Phase 5 — Ops.** Verification queue, order monitor, Managed flow (12 steps), disputes and decisions, payouts, settings editor, reports, audit log.
 - **Phase 6 — Integration.** Supabase adapter (Auth phone OTP via an SMS provider, Google OAuth, Storage uploads, Realtime, Edge Functions importing `src/domain`), Maestro end-to-end flows, accessibility pass, Android performance pass, app icon PNGs generated from the head SVG.

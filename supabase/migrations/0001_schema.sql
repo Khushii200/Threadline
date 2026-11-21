@@ -14,7 +14,7 @@ create type fabric_sourcing as enum ('none', 'on_spec', 'full');
 create type fabric_supply as enum ('designer', 'maker_on_spec', 'help_source');
 create type run_mode as enum ('self', 'managed');
 create type brief_status as enum ('draft', 'sent', 'quoting', 'quotes_ready', 'booked', 'expired', 'cancelled', 'managed');
-create type match_reason as enum ('network_vouch', 'friend_of_circle', 'verified', 'my_book', 'direct_reorder', 'widened', 'pm_selected');
+create type match_reason as enum ('network_vouch', 'friend_of_circle', 'verified', 'my_book', 'direct_request', 'direct_reorder', 'widened', 'pm_selected');
 create type brief_maker_status as enum ('shortlisted', 'sent', 'opened', 'asked', 'quoted', 'declined', 'removed');
 create type quote_status as enum ('submitted', 'withdrawn', 'expired', 'accepted', 'not_chosen');
 create type vouch_kind as enum ('external', 'order_backed');

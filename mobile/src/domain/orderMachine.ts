@@ -38,7 +38,8 @@ export const transitions: Record<OrderEvent, Transition> = {
   submit_sample: { from: ['sampling', 'changes_requested'], to: 'sample_ready', actors: ['maker'] },
   approve_sample: { from: ['sample_ready'], to: 'sample_approved', actors: ['designer', 'threadline'] },
   request_changes: { from: ['sample_ready'], to: 'changes_requested', actors: ['designer', 'threadline'] },
-  start_production: { from: ['sample_approved'], to: 'in_production', actors: ['maker'] },
+  // Trial-sample orders skip the pre-production sample (the order IS the sample); commands enforce that.
+  start_production: { from: ['sample_approved', 'confirmed', 'fabric_received'], to: 'in_production', actors: ['maker'] },
   start_qc: { from: ['in_production'], to: 'quality_check', actors: ['maker', 'threadline'] },
   qc_passed: { from: ['quality_check'], to: 'ready_to_send', actors: ['maker', 'threadline', 'designer'] },
   dispatch: { from: ['ready_to_send'], to: 'dispatched', actors: ['maker', 'threadline'] },

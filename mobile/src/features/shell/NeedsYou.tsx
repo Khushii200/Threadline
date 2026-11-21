@@ -2,8 +2,9 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { listNotifications } from '@/data/api/notifications';
-import { useSession } from '@/data/hooks';
+import { listNotifications, markRead } from '@/data/api/notifications';
+import { openLink } from '@/lib/deeplink';
+import { useAction, useSession } from '@/data/hooks';
 import { relativeTime } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
@@ -15,6 +16,7 @@ export function NeedsYou() {
   const { colors } = useTheme();
   const { data: session } = useSession();
   const q = useQuery({ queryKey: ['notifications', 'action', session?.user.activeProfileId], queryFn: () => listNotifications('action') });
+  const read = useAction(markRead);
   if (q.isLoading) return <SkeletonCard lines={2} />;
   if (q.isError) return <ErrorState title="We could not load what needs you" onRetry={() => q.refetch()} />;
   const items = (q.data ?? []).filter((n) => !n.readAt).slice(0, 3);
@@ -27,7 +29,7 @@ export function NeedsYou() {
           key={n.id}
           accessibilityRole="button"
           accessibilityLabel={`${n.title}. ${n.body}`}
-          onPress={() => router.push('/account/notifications')}
+          onPress={() => { read.mutate(n.id); openLink(n.deepLink); }}
           style={({ pressed }) => ({ flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: pressed ? colors.surfaceContainer : colors.surfaceContainerLow, borderLeftWidth: 4, borderLeftColor: colors.tertiaryContainer })}
         >
           <View style={{ flex: 1, gap: 4 }}>

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { listNotifications, markAllRead, markRead } from '@/data/api/notifications';
 import { errorMessage, useAction, useSession } from '@/data/hooks';
+import { canOpen, openLink } from '@/lib/deeplink';
 import { relativeTime } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
@@ -38,7 +39,7 @@ export default function Notifications() {
             key={n.id}
             accessibilityRole="button"
             accessibilityLabel={`${n.readAt ? '' : 'Unread. '}${n.title}. ${n.body}`}
-            onPress={() => !n.readAt && readOne.mutate(n.id, { onError: (e) => toast.show(errorMessage(e), { kind: 'error' }) })}
+            onPress={() => { if (!n.readAt) readOne.mutate(n.id, { onError: (e) => toast.show(errorMessage(e), { kind: 'error' }) }); if (canOpen(n.deepLink)) openLink(n.deepLink); }}
             style={{ flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg, backgroundColor: n.readAt ? 'transparent' : colors.surfaceContainerLow, borderWidth: n.readAt ? 1 : 0, borderColor: colors.outlineVariant }}
           >
             <Icon name={n.needsAction ? 'schedule' : 'notifications'} color={n.needsAction ? 'tertiary' : 'onSurfaceVariant'} filled={!n.readAt} />

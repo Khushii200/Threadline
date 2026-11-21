@@ -179,3 +179,12 @@ describe('budget check never invents prices', () => {
     expect(r.suggestions.length).toBeGreaterThan(0);
   });
 });
+
+describe('matching requires the craft', () => {
+  it('does not shortlist a maker who only makes the same product', () => {
+    const chikan = maker({ id: 'chikan', crafts: ['Chikankari'], services: ['Kurta'] });
+    const r = matchMakers({ brief, makers: [chikan], vouches: [], network: null, designerUserId: 'u', settings: S, now });
+    expect(r.shortlist).toHaveLength(0);
+    expect(r.narrowing).toContain('craft');
+  });
+});

@@ -167,7 +167,7 @@ export interface Brief {
 
 export interface BriefAttachment { id: ID; briefId: ID; uri: string; name: string; kind: 'reference' | 'sketch' | 'tech_pack'; createdAt: ISODate }
 
-export type MatchReason = 'network_vouch' | 'friend_of_circle' | 'verified' | 'my_book' | 'direct_reorder' | 'widened' | 'pm_selected';
+export type MatchReason = 'network_vouch' | 'friend_of_circle' | 'verified' | 'my_book' | 'direct_request' | 'direct_reorder' | 'widened' | 'pm_selected';
 export type BriefMakerStatus = 'shortlisted' | 'sent' | 'opened' | 'asked' | 'quoted' | 'declined' | 'removed';
 export interface BriefMaker { id: ID; briefId: ID; makerId: ID; rank: number; reason: MatchReason; reasonDetail: string; status: BriefMakerStatus; sentAt?: ISODate; declinedReason?: string; createdAt: ISODate }
 export interface BriefQuestion { id: ID; briefId: ID; makerId: ID; question: string; answer?: string; createdAt: ISODate; answeredAt?: ISODate }
