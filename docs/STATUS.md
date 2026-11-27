@@ -1,6 +1,6 @@
 # Threadline — build status
 
-Last updated: 22 Nov 2026 · **Phase 3 (Designer experience): complete** · Live demo: https://khushii200.github.io/Threadline/
+Last updated: 27 Nov 2026 · **Phase 4 (Maker / Partner app): complete** · Live demo: https://khushii200.github.io/Threadline/
 
 ## How to run
 
@@ -8,7 +8,7 @@ Last updated: 22 Nov 2026 · **Phase 3 (Designer experience): complete** · Live
 cd mobile
 npm install
 npx expo start --web        # or: npx expo start  (Android / iOS via Expo dev build)
-npm test                    # 33 tests: domain rules, seed invariants, full designer journey
+npm test                    # 39 tests: domain rules, seed invariants, designer journey, cross-role maker journey
 npm run typecheck
 ```
 
@@ -49,6 +49,26 @@ cd supabase && npm install && npm run validate
   - The gallery works in dark mode, including the mascot on its cream disc.
 - **Not verified on a physical Android or iOS device.** This machine has no Xcode or Android tooling. Run `npx expo start` with a development build to check on a phone.
 
+## What Phase 4 delivered (maker / Partner app)
+
+| Area | What works |
+|---|---|
+| Onboarding | 7 steps: business name and type chosen by pictures, crafts and products, location and contact, order terms (MOQ, lead time, price range per piece or metre, monthly capacity, fabric sourcing), at least 3 photos of real work, UPI or bank payout, verification documents. Save and finish later. Publishes with a **New** label; Verified is never automatic. |
+| Claim a page | A maker whose phone matches a page a designer started (an outside vouch) is offered that page, with the vouch, and claims it as New. |
+| Verification | ID, business proof and GST upload (≤10 MB, private to the maker and Ops). Status moves New → In progress when ID and business proof are in; only Ops can verify (Phase 5). |
+| Home | Verification nudge, Needs you, new requests, active orders sorted by due date with whose turn it is, capacity meter, payments summary, growth snapshot with a tip. |
+| Requests | Inbox by New / Asked / Quoted / Won / Not chosen with counts. Request card with photos, quantity and sizes, budget, deadline, fabric, spec, tech pack, the real connection ("In Meher’s circle. Meher vouched for you"), why it reached you, and the last price on reorders. Opening marks it "opened" for the designer. |
+| Quote builder | Price per piece, fabric (when sourcing), sample, delivery, up to 3 other charges, GST, the 8 standard inclusions, days, minimum, note; live total ("you receive, in full") and landed per piece vs her budget; "Accept at budget" pre-fills a full quote at her target. Resending replaces the earlier quote. |
+| Ask / decline | Questions go to the designer and answers show on the card. Declines need a reason and are never shown to the designer. |
+| Orders | List by Active / Your turn / Done. Order Thread action card for every stage: confirm or turn down, count fabric (flags shortfalls), start and post the sample (photos required), revise after corrections, start the run, post updates with photos, quality check, packed count, dispatch with courier and tracking (count must match), post a delay (must move the date later), reply to a problem, price a change. The maker’s own money panel shows the full quote and each stage’s release. |
+| Payments | Earned, on the way, still to come, advances; frozen amounts explained; upcoming by order; payouts with "reaches you by" dates; all ledger activity; payout account with a one-time code to change it; monthly statement via the share sheet. The platform fee never appears as the maker’s money. |
+| Profile and growth | Order terms editing, photos, posts (product, swatch, process; photo required; reaches followers), vouches, share to WhatsApp, public page; growth stats (views, requests, quotes, won, completed, followers, rating) and tips from real gaps; Boost shown as "coming later", never in vouched shortlists. |
+| Public maker page | `/m/<slug>`, no login: work, terms, vouches labelled order-backed or outside Threadline; no phone, payout or documents. |
+
+**Verified in Phase 4:** 39 automated tests, including a cross-role loop on one database (designer sends → maker opens, asks, quotes at budget → another maker declines and stays invisible → designer answers and books → maker confirms, counts fabric, samples, is blocked from starting before approval, posts updates, is blocked from an earlier "delay" and a short dispatch → delivery accepted → the maker received the full quote and never sees the fee), plus onboarding rules, claiming, private data kept off the public page, payout changes needing a code, and posts reaching followers. Clicked through as Imran in the browser: home, request card, accept-at-budget quote, confirm order, fabric count with shortfall warning, requests, payments, profile, public page, with no app errors.
+
+**Bugs found and fixed in Phase 4:** Order Thread copy written for the designer when a maker views it ("you get a full refund", "Your turn" on the designer’s step); seed briefs with size splits that did not add up; an ended session showing "Try again" instead of returning to welcome; deep-linked pages with nowhere to go back to; a budget quote at ₹266.66 a piece (now whole rupees).
+
 ## What Phase 3 delivered (designer experience)
 
 | Area | What works |
@@ -85,7 +105,6 @@ cd supabase && npm install && npm run validate
 
 ## Not done yet (by phase)
 
-- **Phase 4 — Maker.** Onboarding and verification submission, Requests and the structured quote builder, Orders (confirm, stage updates, samples, delays, dispatch), Payments, Profile and Growth.
 - **Phase 5 — Ops.** Verification queue, order monitor, Managed flow (12 steps), disputes and decisions, payouts, settings editor, reports, audit log.
 - **Phase 6 — Integration.** Supabase adapter (Auth phone OTP via an SMS provider, Google OAuth, Storage uploads, Realtime, Edge Functions importing `src/domain`), Maestro end-to-end flows, accessibility pass, Android performance pass, app icon PNGs generated from the head SVG.
 

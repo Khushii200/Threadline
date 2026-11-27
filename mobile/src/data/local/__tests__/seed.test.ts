@@ -49,3 +49,12 @@ describe('demo seed obeys the business rules', () => {
     expect(db.posts.some((p) => p.isSponsored)).toBe(false);
   });
 });
+
+describe('seed briefs are internally consistent', () => {
+  it('size splits add up to the quantity when given', () => {
+    for (const b of db.briefs) {
+      const sum = Object.values(b.sizes).reduce((a, n) => a + n, 0);
+      if (sum) expect(sum, b.id).toBe(b.quantity);
+    }
+  });
+});

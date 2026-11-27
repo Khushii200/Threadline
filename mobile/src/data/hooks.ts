@@ -1,10 +1,23 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { subscribe } from './local/store';
 import { getSession } from './api/auth';
 import { AppError } from './api/core';
 
-export const queryClient = new QueryClient({
+/**
+ * If any request finds the session has ended (signed out elsewhere, data reset, expiry), mark the
+ * app signed-out so the route guards send the person to the welcome screen instead of an error.
+ */
+const onAuthError = (e: unknown) => {
+  if (e instanceof AppError && e.code === 'unauthenticated') {
+    queryClient.setQueryData(['session'], null);
+    queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' });
+  }
+};
+
+export const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onAuthError }),
+  mutationCache: new MutationCache({ onError: onAuthError }),
   defaultOptions: {
     queries: { staleTime: 30_000, retry: (n, e) => !(e instanceof AppError) && n < 2, refetchOnWindowFocus: false },
     mutations: { retry: false },

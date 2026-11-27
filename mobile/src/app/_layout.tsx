@@ -94,6 +94,9 @@ function Shell() {
           </Stack.Protected>
           <Stack.Protected guard={kind === 'maker'}>
             <Stack.Screen name="(maker)" />
+            <Stack.Screen name="maker-onboarding" />
+            <Stack.Screen name="request/[id]" />
+            <Stack.Screen name="quote/[briefId]" />
           </Stack.Protected>
           <Stack.Protected guard={!!session?.isOps}>
             <Stack.Screen name="ops" />
@@ -104,6 +107,7 @@ function Shell() {
             <Stack.Screen name="order/[id]" />
           </Stack.Protected>
           <Stack.Screen name="dev" />
+          <Stack.Screen name="m/[slug]" />
         </Stack>
       </BelowRibbon>
     </View>

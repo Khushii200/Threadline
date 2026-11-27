@@ -200,12 +200,12 @@ export function buildSeed(now: Date): DB {
 
   // ── Briefs, quotes, orders ────────────────────────────────────────────────
   const brief = (id: string, designerId: string, o: Partial<T.Brief>): T.Brief => ({
-    id, designerId, title: 'Block-printed kurtas', category: 'Block printing', productType: 'Kurta', quantity: 100, sizes: { S: 20, M: 40, L: 30, XL: 10 },
+    id, designerId, title: 'Block-printed kurtas', category: 'Block printing', productType: 'Kurta', quantity: 100, sizes: {},
     spec: { fabric: 'Cotton mul, 60s', print: 'All-over buti', colours: 2 }, fabricSupply: 'designer', hasTechPack: false, runMode: 'self', status: 'draft',
     deliverCity: 'Pune', productionCity: 'Jaipur', isDemo: true, createdAt: at(-5), updatedAt: at(-5), ...o,
   });
   const briefs: T.Brief[] = [
-    brief('b_naina_draft', 'd_naina', { targetPricePaise: rupees(200), deadline: at(29), createdAt: at(-1), updatedAt: at(-1) }),
+    brief('b_naina_draft', 'd_naina', { sizes: { S: 20, M: 40, L: 30, XL: 10 }, targetPricePaise: rupees(200), deadline: at(29), createdAt: at(-1), updatedAt: at(-1) }),
     brief('b_meher_1', 'd_meher', { quantity: 120, targetPricePaise: rupees(210), deadline: at(-25), status: 'booked', sentAt: at(-62), createdAt: at(-63) }),
     brief('b_meher_2', 'd_meher', { title: 'Indigo co-ord sets', productType: 'Co-ord set', quantity: 80, spec: { fabric: 'Cotton cambric', print: 'Indigo dabu, border', colours: 1 }, targetPricePaise: rupees(240), deadline: at(24), status: 'booked', sentAt: at(-12), createdAt: at(-13) }),
     brief('b_tara_old', 'd_tara', { title: 'Indigo kurtas', quantity: 60, targetPricePaise: rupees(230), deadline: at(-40), status: 'booked', sentAt: at(-80), createdAt: at(-81) }),
@@ -362,7 +362,7 @@ export function buildSeed(now: Date): DB {
   const productionManagers: T.ProductionManager[] = [{ id: 'pm_priya', userId: 'u_pm', name: 'Priya Shah', region: 'Rajasthan', active: true }];
 
   return {
-    version: 3,
+    version: 4,
     settings: { ...defaultSettings },
     session: {},
     counters: { order: 150, dispute: 31 },

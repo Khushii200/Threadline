@@ -10,6 +10,7 @@ import {
 import { errorMessage, useAction } from '@/data/hooks';
 import { VOUCH_STRENGTHS } from '@/domain/catalog';
 import { formatINR } from '@/domain/money';
+import { MakerOrderActions } from '@/features/maker/MakerOrderActions';
 import { formatDate, relativeTime, timeLeft } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
@@ -17,7 +18,13 @@ import {
   Badge, BottomSheet, Button, Card, ChipGroup, ConfirmDialog, Divider, ErrorState, Icon, KeyValue, Mascot, Notice, Screen, SectionHeader, SkeletonCard, Swatch, Text, TextField, TopBar, TrustChip, useToast,
 } from '@/ui';
 
-const TURN_COPY = { designer: 'Your turn', maker: 'Maker’s turn', threadline: 'Threadline’s turn', none: 'No one waiting' } as const;
+/** "Your turn" is relative to whoever is looking at the thread. */
+function turnCopy(turn: 'designer' | 'maker' | 'threadline' | 'none', viewer: string) {
+  if (turn === 'none') return 'No one waiting';
+  if (turn === 'threadline') return 'Threadline’s turn';
+  if (turn === viewer) return 'Your turn';
+  return turn === 'designer' ? 'Designer’s turn' : 'Maker’s turn';
+}
 
 export default function OrderThread() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -62,21 +69,22 @@ function Thread({ vm }: { vm: OrderVM }) {
   const sampleUpdate = [...vm.updates].reverse().find((u) => u.kind === 'sample');
   const openDispute = vm.disputes.find((x) => x.status !== 'closed');
   const pricedChange = vm.changes.find((c) => c.status === 'priced');
-  const turn = o.pendingDelay && isDesigner ? 'designer' : vm.meta.turn;
-  const demoActions = vm.demo ? nextDemoActions(o.status, o, !!vm.disputes.find((x) => x.status === 'open')) : [];
+  const turn = o.pendingDelay ? 'designer' : vm.meta.turn;
+  const mine = turn === vm.viewer;
+  const demoActions = vm.demo && isDesigner ? nextDemoActions(o.status, o, !!vm.disputes.find((x) => x.status === 'open')) : [];
 
   return (
     <Screen name="order" header={<TopBar title={vm.brief.title} subtitle={`${o.code} · ${vm.maker.businessName}${o.kind === 'repeat' ? ' · reorder' : o.kind === 'trial_sample' ? ' · trial sample' : ''}`} actions={vm.conversationId ? <Button label="Chat" variant="text" size="sm" icon="chat" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: vm.conversationId! } })} /> : undefined} />}>
       {o.isTest ? <Notice tone="test">Test order. Payments and payouts here are simulated.</Notice> : null}
 
       {/* Who acts next */}
-      <View style={{ padding: 14, borderRadius: radius.lg, backgroundColor: turn === 'designer' && isDesigner ? colors.primaryContainer : colors.surfaceContainerHigh, gap: 4 }}>
+      <View style={{ padding: 14, borderRadius: radius.lg, backgroundColor: mine ? colors.primaryContainer : colors.surfaceContainerHigh, gap: 4 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-          <Icon name={turn === 'none' ? 'check_circle' : 'schedule'} color={turn === 'designer' && isDesigner ? 'onPrimaryContainer' : 'onSurface'} filled />
-          <Text role="titleSmall" color={turn === 'designer' && isDesigner ? 'onPrimaryContainer' : 'onSurface'} style={{ flex: 1 }}>{vm.meta.label} · {TURN_COPY[turn]}</Text>
+          <Icon name={turn === 'none' ? 'check_circle' : 'schedule'} color={mine ? 'onPrimaryContainer' : 'onSurface'} filled />
+          <Text role="titleSmall" color={mine ? 'onPrimaryContainer' : 'onSurface'} style={{ flex: 1 }}>{vm.meta.label} · {turnCopy(turn, vm.viewer)}</Text>
         </View>
-        <Text role="bodySmall" color={turn === 'designer' && isDesigner ? 'onPrimaryContainer' : 'onSurfaceVariant'}>
-          {o.status === 'paid_protected' && o.confirmBy ? `${vm.maker.businessName} confirms within ${timeLeft(o.confirmBy)}. If not, you get a full refund.` : o.status === 'delivered' && o.inspectionDeadline ? `Inspect within ${timeLeft(o.inspectionDeadline)}. If you do nothing, the balance is released when the window ends.` : vm.meta.note}
+        <Text role="bodySmall" color={mine ? 'onPrimaryContainer' : 'onSurfaceVariant'}>
+          {!isDesigner ? (o.status === 'paid_protected' && o.confirmBy ? `Confirm within ${timeLeft(o.confirmBy)}.` : o.status === 'delivered' && o.inspectionDeadline ? `${vm.designer.displayName} is inspecting (${timeLeft(o.inspectionDeadline)} left).` : vm.meta.note) : o.status === 'paid_protected' && o.confirmBy ? `${vm.maker.businessName} confirms within ${timeLeft(o.confirmBy)}. If not, you get a full refund.` : o.status === 'delivered' && o.inspectionDeadline ? `Inspect within ${timeLeft(o.inspectionDeadline)}. If you do nothing, the balance is released when the window ends.` : vm.meta.note}
         </Text>
       </View>
 
@@ -185,7 +193,7 @@ function Thread({ vm }: { vm: OrderVM }) {
           ) : null}
         </>
       ) : (
-        <Notice tone="info">You are viewing as the maker. Maker actions (confirm, stage updates, samples, dispatch) come to the Partner app in Phase 4.</Notice>
+        <MakerOrderActions vm={vm} />
       )}
 
       {demoActions.length ? (
@@ -227,6 +235,7 @@ function Thread({ vm }: { vm: OrderVM }) {
       ))}
 
       {/* Money */}
+      {isDesigner ? (<>
       <SectionHeader title="Protected payment" subtitle="Test mode: no real money moves." />
       <Card>
         <KeyValue k="Order value" helper="The maker receives this in full" v={formatINR(o.agreedTotalPaise)} mono strong />
@@ -245,11 +254,13 @@ function Thread({ vm }: { vm: OrderVM }) {
         ))}
       </Card>
 
+      </>) : null}
+
       <SectionHeader title="The job" />
       <Card>
         <KeyValue k="Quantity" v={`${o.quantity} pcs${o.acceptedQuantity != null && o.acceptedQuantity !== o.quantity ? ` · ${o.acceptedQuantity} accepted` : ''}`} mono />
         <KeyValue k="Landed per piece" v={formatINR(vm.quote.landedPerPiecePaise)} mono />
-        <KeyValue k="Fabric" v={o.fabricBy === 'designer' ? 'You supply it' : 'Maker sources it'} />
+        <KeyValue k="Fabric" v={o.fabricBy === 'designer' ? (isDesigner ? 'You supply it' : `${vm.designer.displayName} supplies it`) : (isDesigner ? 'Maker sources it' : 'You source it')} />
         <KeyValue k="Due" v={formatDate(o.revisedDueDate ?? o.dueDate)} />
         {vm.contact?.phone && isDesigner ? <KeyValue k="Maker’s phone" v={vm.contact.phone} mono /> : isDesigner ? <Text role="bodySmall" color="onSurfaceVariant">Phone numbers are shared once the maker confirms.</Text> : null}
         {vm.myVouch ? <TrustChip kind={vm.myVouch.kind === 'order_backed' ? 'order_backed' : 'outside'} detail={vm.myVouch.kind === 'order_backed' ? 'You vouched, order-backed' : 'You vouched, outside Threadline'} compact /> : null}
