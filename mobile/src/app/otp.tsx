@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { OTP_RESEND_SECONDS, OTP_TTL_MIN, requestOtp, verifyOtp } from '@/data/api/auth';
+import { getSession, OTP_RESEND_SECONDS, OTP_TTL_MIN, requestOtp, switchProfile, verifyOtp } from '@/data/api/auth';
 import { backendMode, DEV_OTP } from '@/data/backend';
 import { errorMessage, useAction } from '@/data/hooks';
 import { Button, Notice, OtpInput, Screen, Text, TopBar, useToast } from '@/ui';
 
 export default function Otp() {
-  const { phone = '' } = useLocalSearchParams<{ phone: string }>();
+  const { phone = '', as } = useLocalSearchParams<{ phone: string; as?: string }>();
   const qc = useQueryClient();
   const toast = useToast();
   const [code, setCode] = useState('');
@@ -27,8 +27,13 @@ export default function Otp() {
     if (c.length !== 6) return setError('Enter the 6-digit code.');
     verify.mutate(c, {
       onSuccess: async ({ isNew }) => {
+        const notice = await openChosenSide(as);
         await qc.invalidateQueries();
-        toast.show(isNew ? 'Phone verified. Welcome to Threadline.' : 'Welcome back.');
+        toast.show(notice ?? (isNew ? 'Phone verified. Welcome to Threadline.' : 'Welcome back.'));
+        if (notice === undefined && (as === 'designer' || as === 'maker')) {
+          const s = await getSession();
+          if (s && !s.activeKind && !s.isOps) return router.replace({ pathname: '/role', params: { as } });
+        }
         router.replace('/');
       },
       onError: (e) => { setError(errorMessage(e)); setCode(''); },
@@ -66,4 +71,21 @@ export default function Otp() {
       </View>
     </Screen>
   );
+}
+
+/**
+ * Opens the side of Threadline the person picked on the welcome screen. Returns a message when
+ * the account cannot open that side as it is (the caller shows it instead of the welcome toast).
+ */
+async function openChosenSide(as?: string): Promise<string | undefined> {
+  const s = await getSession();
+  if (!s) return undefined;
+  if (as === 'ops') return s.isOps ? undefined : 'This number is not on the Threadline team. Opening your own account.';
+  if (as !== 'designer' && as !== 'maker') return undefined;
+  if (s.activeKind === as) return undefined;
+  const own = as === 'designer' ? s.designers[0] : s.makers[0];
+  if (own) { await switchProfile(own.id); return undefined; }
+  if (!s.designers.length && !s.makers.length) return undefined; // brand new: the role step asks for a name
+  const other = as === 'designer' ? 'maker' : 'designer';
+  return `This number has a ${other} profile, so we opened that. You can add a ${as} profile from Account.`;
 }

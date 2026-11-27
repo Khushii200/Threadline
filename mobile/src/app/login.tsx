@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { demoSignIn, phoneSchema, requestOtp } from '@/data/api/auth';
 import { backendMode } from '@/data/backend';
@@ -8,7 +8,27 @@ import { errorMessage, useAction } from '@/data/hooks';
 import { Button, Notice, Screen, Text, TextField, TopBar, useToast } from '@/ui';
 
 /** Log in or sign up — one door. Phone OTP; Google only when configured. */
+const COPY = {
+  designer: { title: 'Log in or sign up as a designer', helper: 'Your designer profile opens after the code.' },
+  maker: { title: 'Log in or sign up as a maker', helper: 'Your maker profile opens after the code.' },
+  ops: { title: 'Threadline team login', helper: 'For the Threadline operations team.' },
+} as const;
+
+const DEMOS = {
+  designer: [
+    { id: 'u_naina', who: 'Naina', label: 'Naina · designer, first order' },
+    { id: 'u_meher', who: 'Meher', label: 'Meher · designer, repeat customer' },
+  ],
+  maker: [
+    { id: 'u_imran', who: 'Imran', label: 'Imran Prints · block printer' },
+    { id: 'u_farida', who: 'Farida', label: 'Chhipa Block Studio · printer and dyer' },
+  ],
+  ops: [{ id: 'u_ops', who: 'Ops', label: 'Threadline Ops · admin' }],
+} as const;
+
 export default function Login() {
+  const params = useLocalSearchParams<{ as?: string }>();
+  const as = params.as === 'maker' || params.as === 'ops' ? params.as : 'designer';
   const toast = useToast();
   const qc = useQueryClient();
   const [phone, setPhone] = useState('');
@@ -21,7 +41,7 @@ export default function Login() {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message);
     setError(undefined);
     send.mutate(phone, {
-      onSuccess: (r) => router.push({ pathname: '/otp', params: { phone: r.phone } }),
+      onSuccess: (r) => router.push({ pathname: '/otp', params: { phone: r.phone, as } }),
       onError: (e) => setError(errorMessage(e)),
     });
   };
@@ -34,7 +54,7 @@ export default function Login() {
 
   return (
     <Screen name="login" header={<TopBar />} footer={<Button label="Send code" size="lg" commits loading={send.isPending} onPress={submit} />}>
-      <Text role="headlineSmall" accessibilityRole="header">Log in or sign up</Text>
+      <Text role="headlineSmall" accessibilityRole="header">{COPY[as].title}</Text>
       <Text role="bodyMedium" color="onSurfaceVariant">New or returning, it is the same step. We send a one-time code by SMS. No password to remember.</Text>
       <TextField
         label="Mobile number"
@@ -48,7 +68,7 @@ export default function Login() {
         onChangeText={(t) => { setPhone(t); setError(undefined); }}
         onSubmitEditing={submit}
         error={error}
-        helper="Designers and makers use the same login."
+        helper={COPY[as].helper}
         maxLength={14}
       />
       {/* Google sign-in is added with the Supabase adapter (expo-auth-session + Supabase OAuth).
@@ -57,13 +77,12 @@ export default function Login() {
       {backendMode === 'local' ? (
         <View style={{ gap: 12, marginTop: 8 }}>
           <Notice tone="test" title="Demo accounts (local development)">
-            Seeded, fictional people. Use them to try each role without an SMS. Real sign-ups use the phone field above.
+            Seeded, fictional people. Use them to try the app without an SMS. Real sign-ups use the phone field above.
           </Notice>
           <View style={{ gap: 8 }}>
-            <Button label="Naina · designer, first order" variant="tonal" icon="person" fullWidth onPress={() => demoAs('u_naina', 'Naina')} disabled={demo.isPending} />
-            <Button label="Meher · designer, repeat customer" variant="tonal" icon="person" fullWidth onPress={() => demoAs('u_meher', 'Meher')} disabled={demo.isPending} />
-            <Button label="Imran Prints · maker" variant="tonal" icon="storefront" fullWidth onPress={() => demoAs('u_imran', 'Imran')} disabled={demo.isPending} />
-            <Button label="Threadline Ops · admin" variant="outlined" icon="admin_panel_settings" fullWidth onPress={() => demoAs('u_ops', 'Ops')} disabled={demo.isPending} />
+            {DEMOS[as].map((d) => (
+              <Button key={d.id} label={d.label} variant="tonal" icon={as === 'maker' ? 'storefront' : as === 'ops' ? 'admin_panel_settings' : 'person'} fullWidth onPress={() => demoAs(d.id, d.who)} disabled={demo.isPending} />
+            ))}
           </View>
         </View>
       ) : null}
