@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, Text as RNText, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -20,7 +20,24 @@ export default function RootLayout() {
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => undefined);
   }, [fontsLoaded, fontError]);
-  if (!fontsLoaded && !fontError) return null;
+  // On the web there is no native splash screen: show a loading screen instead of a blank page,
+  // and if the brand fonts are slow (first visit on a slow connection) carry on without waiting.
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const t = setTimeout(() => setFontWaitOver(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
+  if (!fontsLoaded && !fontError && !fontWaitOver) {
+    if (Platform.OS !== 'web') return null;
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, backgroundColor: '#FEF6EE' }}>
+        <RNText style={{ fontSize: 28, fontWeight: '700', color: '#1A3C7B' }}>Threadline</RNText>
+        <ActivityIndicator color="#1A3C7B" />
+        <RNText style={{ fontSize: 14, color: '#4A5568' }}>Loading…</RNText>
+      </View>
+    );
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

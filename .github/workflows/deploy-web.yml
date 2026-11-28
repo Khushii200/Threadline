@@ -40,6 +40,7 @@ jobs:
           EXPO_BASE_URL: /${{ github.event.repository.name }}
           EXPO_PUBLIC_BASE_URL: /${{ github.event.repository.name }}
       # Single-page app: GitHub Pages serves 404.html for unknown paths, so deep links still load the app.
+      - run: node scripts/web-loader.mjs dist/index.html
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
