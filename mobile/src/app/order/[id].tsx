@@ -10,7 +10,6 @@ import {
 import { errorMessage, useAction } from '@/data/hooks';
 import { VOUCH_STRENGTHS } from '@/domain/catalog';
 import { formatINR } from '@/domain/money';
-import { MakerOrderActions } from '@/features/maker/MakerOrderActions';
 import { formatDate, relativeTime, timeLeft } from '@/lib/format';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius } from '@/theme/tokens';
@@ -193,7 +192,7 @@ function Thread({ vm }: { vm: OrderVM }) {
           ) : null}
         </>
       ) : (
-        <MakerOrderActions vm={vm} />
+        <Notice tone="info" icon="chat">{`${vm.maker.businessName} runs this order on WhatsApp: every step, photo and payment for them happens in the Threadline chat.`}</Notice>
       )}
 
       {demoActions.length ? (

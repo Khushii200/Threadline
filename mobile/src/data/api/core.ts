@@ -1,5 +1,6 @@
 import { LOCAL_LATENCY_MS } from '../backend';
 import { commit, getDb, loadDb, newId, nowIso, type DB } from '../local/store';
+import { fanOut } from '../whatsapp/outbound';
 import type { AuditEntry, ID, Notification, ProfileKind } from '@/domain/types';
 
 /** A user-facing error: the message is shown as-is, so it must say what happened and how to fix it. */
@@ -18,11 +19,19 @@ export async function read<R>(fn: (d: DB) => R): Promise<R> {
   return fn(getDb());
 }
 
-/** Write atomically through the domain rules. Throws AppError on rule violations. */
+/**
+ * Write atomically through the domain rules. Throws AppError on rule violations.
+ * Notifications created for makers go out on WhatsApp in the same transaction.
+ */
 export async function write<R>(fn: (d: DB) => R): Promise<R> {
   await loadDb();
   await wait(LOCAL_LATENCY_MS);
-  return commit(fn);
+  return commit((d) => {
+    const from = d.notifications.length;
+    const r = fn(d);
+    fanOut(d, from);
+    return r;
+  });
 }
 
 export { newId, nowIso };

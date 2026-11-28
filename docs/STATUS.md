@@ -1,6 +1,6 @@
 # Threadline — build status
 
-Last updated: 27 Nov 2026 · **Phase 4 (Maker / Partner app): complete** · Live demo: https://khushii200.github.io/Threadline/
+Last updated: 28 Nov 2026 · **Phase 4 complete; makers moved to WhatsApp** · Live demo: https://khushii200.github.io/Threadline/
 
 ## How to run
 
@@ -49,7 +49,22 @@ cd supabase && npm install && npm run validate
   - The gallery works in dark mode, including the mascot on its cream disc.
 - **Not verified on a physical Android or iOS device.** This machine has no Xcode or Android tooling. Run `npx expo start` with a development build to check on a phone.
 
-## What Phase 4 delivered (maker / Partner app)
+## Makers use Threadline on WhatsApp (28 Nov 2026)
+
+Decision: makers do not install an app. Everything reaches them on WhatsApp and they reply with buttons, lists, numbers, text and photos. The maker app screens (tabs, onboarding, request card, quote builder, order actions) were removed; the commands behind them are unchanged and now driven by the WhatsApp assistant.
+
+| Part | What it does |
+|---|---|
+| Assistant (`src/data/whatsapp/bot.ts`) | Onboarding in chat (name, claim an invited page with its vouch, business, type, crafts, city, MOQ, lead time, price range, capacity, fabric sourcing, 3+ work photos, UPI) → page live as **New**; menu (requests, orders, payments, post work, your page, ask the team); request card with why it reached you; quote one question at a time with "you receive, in full" and the landed price against the budget, or accept at budget; ask and decline (never shown to the designer); every order step (confirm or turn down, count fabric, sample photos, start the run, updates, quality check, packed count, dispatch, post a delay, reply to a problem, price a change); replies to designer messages; verification documents; payout change with a one-time code. Old buttons for finished steps say where the order is instead of acting. |
+| Outbound (`src/data/whatsapp/outbound.ts`) | Every notification addressed to a maker becomes a WhatsApp message in the same transaction, with buttons for the maker’s next step. Added maker notifications for fabric sent, sample approved and new date accepted. |
+| WhatsApp limits (`src/data/whatsapp/model.ts`) | Messages are built within the Cloud API limits (3 buttons of ≤20 characters, lists of ≤10 rows) and `toCloudApi()` produces the exact request bodies. Business-initiated messages carry a template name (needed outside WhatsApp’s 24-hour window). |
+| Demo chat screen (`/wa`) | WhatsApp-style chat for previewing the channel, clearly labelled as a demo; nothing is sent to WhatsApp. The maker door on the welcome screen and maker demo accounts open it. Designers see “runs this order on WhatsApp” on the Order Thread. |
+
+**To go live on real WhatsApp** (Phase 6, needs you): a Meta Business account and WhatsApp Business number, message templates approved by Meta for each business-initiated event, and a webhook (Supabase Edge Function) that passes incoming messages to the assistant and sends its replies with `toCloudApi()`. Questions sent with “Ask the Threadline team” are stored in the audit log until the Ops inbox exists (Phase 5).
+
+**Verified:** 46 automated tests, including onboarding entirely in chat, claiming an invited page, a whole order from request to dispatch with the maker only tapping and typing in chat, replying to a designer, declining, stale buttons, and every message checked against WhatsApp’s limits. Clicked through in the browser: new maker sign-up lands in the chat, typing, buttons and lists, confirming an order as Imran, with no console errors.
+
+## What Phase 4 delivered (maker / Partner app, since replaced by WhatsApp)
 
 | Area | What works |
 |---|---|
@@ -106,9 +121,9 @@ cd supabase && npm install && npm run validate
 ## Not done yet (by phase)
 
 - **Phase 5 — Ops.** Verification queue, order monitor, Managed flow (12 steps), disputes and decisions, payouts, settings editor, reports, audit log.
-- **Phase 6 — Integration.** Supabase adapter (Auth phone OTP via an SMS provider, Google OAuth, Storage uploads, Realtime, Edge Functions importing `src/domain`), Maestro end-to-end flows, accessibility pass, Android performance pass, app icon PNGs generated from the head SVG.
+- **Phase 6 — Integration.** WhatsApp Business Cloud API connection for makers (see above), Hindi and other languages for the WhatsApp assistant, Supabase adapter (Auth phone OTP via an SMS provider, Google OAuth, Storage uploads, Realtime, Edge Functions importing `src/domain`), Maestro end-to-end flows, accessibility pass, Android performance pass, app icon PNGs generated from the head SVG.
 
 ## Known issues
 
 - On web, React logs a development-only warning about `accessibilityElementsHidden` / `importantForAccessibility` coming from a dependency (not our code). It has no effect on users.
-- `npx expo lint` has not been set up yet (it installs an ESLint config on first run).
+- `npx expo lint` is now set up. New code is clean; 18 errors remain in older screens (mostly React’s ref-during-render and set-state-in-effect rules) and should be cleaned up before launch.

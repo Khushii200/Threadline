@@ -15,9 +15,9 @@ const DOORS: { as: Exclude<JoinAs, 'ops'>; icon: IconName; title: string; body: 
     points: ['Find makers designers you know trust', 'Compare clear quotes', 'Track every stage of production'],
   },
   {
-    as: 'maker', icon: 'factory', title: 'I’m a maker',
-    body: 'I make clothes, prints or fabric for labels.',
-    points: ['Get requests that fit your craft', 'Quote in one form', 'Get your full quote, paid in stages'],
+    as: 'maker', icon: 'chat', title: 'I’m a maker',
+    body: 'I make clothes, prints or fabric. I use Threadline on WhatsApp, no app needed.',
+    points: ['Requests that fit your craft arrive on WhatsApp', 'Quote and send updates by replying', 'Get your full quote, paid in stages'],
   },
 ];
 

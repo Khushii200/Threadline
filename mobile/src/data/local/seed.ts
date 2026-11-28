@@ -10,6 +10,7 @@ import { quoteTotals } from '@/domain/quotes';
 import { defaultSettings } from '@/domain/settings';
 import type * as T from '@/domain/types';
 import type { DB } from './store';
+import { fanOut } from '../whatsapp/outbound';
 
 export function buildSeed(now: Date): DB {
   const at = (days: number, hours = 0) => new Date(now.getTime() + days * 86400000 + hours * 3600000).toISOString();
@@ -356,13 +357,14 @@ export function buildSeed(now: Date): DB {
     notif('d_kabir', 'delivered', 'Your shirts have arrived', 'Inspect within the window. If you do nothing, the balance is released when it ends.', '/order/o_kabir_1', true, 0, false),
     notif('m_imran', 'order_booked', 'Tara booked your quote', 'Confirm TL-2026-0142 within 17 hours to receive your material advance.', '/order/o_tara_1', true, 0),
     notif('m_imran', 'new_request', 'New request: dupattas for jury', 'Aisha, NIFT Mumbai · 60 pcs · needed in 26 days.', '/maker/request/b_aisha_1', true, 0, false),
+    { ...notif('m_imran', 'message', 'New message', 'Hi Imran, can you source the chanderi too, or should I send it?', '/chat/cv_aisha_imran', false, 0), createdAt: at(0, -4) },
     notif('d_naina', 'circle_pulse', 'This week in your circles', 'Meher vouched for Imran Prints · Kabir added a natural dyer in Bagru.', '/circles', false, -1, false),
   ];
 
   const productionManagers: T.ProductionManager[] = [{ id: 'pm_priya', userId: 'u_pm', name: 'Priya Shah', region: 'Rajasthan', active: true }];
 
-  return {
-    version: 4,
+  const db: DB = {
+    version: 5,
     settings: { ...defaultSettings },
     session: {},
     counters: { order: 150, dispute: 31 },
@@ -374,6 +376,10 @@ export function buildSeed(now: Date): DB {
     quotes, orders, stageUpdates, sampleReviews, changeRequests: [], conversations, messages, inspections, disputes: [], disputeEvents: [],
     managedOrders: [], productionManagers, payments, transactions, payouts, notifications, auditLog: [], recentViews: [
       { id: 'rv1', designerId: 'd_naina', makerId: 'm_imran', at: at(-1) }, { id: 'rv2', designerId: 'd_naina', makerId: 'm_chhipa', at: at(-2) },
-    ], orderNotes,
+    ], orderNotes, waMessages: [], waSessions: [],
   };
+  // Makers use Threadline on WhatsApp: their notifications so far are already in the chat.
+  fanOut(db, 0);
+  db.waMessages.sort((x, y) => x.createdAt.localeCompare(y.createdAt));
+  return db;
 }

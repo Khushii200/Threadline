@@ -10,7 +10,7 @@ import { Button, Notice, Screen, Text, TextField, TopBar, useToast } from '@/ui'
 /** Log in or sign up — one door. Phone OTP; Google only when configured. */
 const COPY = {
   designer: { title: 'Log in or sign up as a designer', helper: 'Your designer profile opens after the code.' },
-  maker: { title: 'Log in or sign up as a maker', helper: 'Your maker profile opens after the code.' },
+  maker: { title: 'Makers use Threadline on WhatsApp', helper: 'Enter your WhatsApp number. After the code, the Threadline chat opens.' },
   ops: { title: 'Threadline team login', helper: 'For the Threadline operations team.' },
 } as const;
 
@@ -20,8 +20,8 @@ const DEMOS = {
     { id: 'u_meher', who: 'Meher', label: 'Meher · designer, repeat customer' },
   ],
   maker: [
-    { id: 'u_imran', who: 'Imran', label: 'Imran Prints · block printer' },
-    { id: 'u_farida', who: 'Farida', label: 'Chhipa Block Studio · printer and dyer' },
+    { id: 'u_imran', who: 'Imran', label: 'Imran Prints · WhatsApp chat' },
+    { id: 'u_farida', who: 'Farida', label: 'Chhipa Block Studio · WhatsApp chat' },
   ],
   ops: [{ id: 'u_ops', who: 'Ops', label: 'Threadline Ops · admin' }],
 } as const;
@@ -57,7 +57,7 @@ export default function Login() {
       <Text role="headlineSmall" accessibilityRole="header">{COPY[as].title}</Text>
       <Text role="bodyMedium" color="onSurfaceVariant">New or returning, it is the same step. We send a one-time code by SMS. No password to remember.</Text>
       <TextField
-        label="Mobile number"
+        label={as === 'maker' ? 'WhatsApp number' : 'Mobile number'}
         prefix="+91"
         mono
         keyboardType="phone-pad"

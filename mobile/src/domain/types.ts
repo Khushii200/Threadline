@@ -20,6 +20,8 @@ export interface UserAccount {
   activeProfileId?: ID;
   activeProfileKind?: ProfileKind;
   onboardedAt?: ISODate;
+  /** Set when someone signs up from the maker door: makers use Threadline on WhatsApp, not the app. */
+  joinIntent?: 'maker';
   isDemo: boolean;
   createdAt: ISODate;
 }
@@ -312,3 +314,26 @@ export interface AuditEntry { id: ID; actorId: ID; action: string; entity: strin
 
 export interface RecentView { id: ID; designerId: ID; makerId: ID; at: ISODate }
 export interface OrderNote { id: ID; orderId: ID; designerId: ID; body: string; createdAt: ISODate }
+
+// ── WhatsApp channel (makers) ──────────────────────────────────────────────
+/** Reply button. WhatsApp Cloud API: at most 3 per message, title at most 20 characters. */
+export interface WaButton { id: string; title: string }
+/** List row. At most 10 rows, title at most 24 characters, description at most 72. */
+export interface WaRow { id: string; title: string; description?: string }
+export interface WaMessage {
+  id: ID;
+  userId: ID;
+  dir: 'in' | 'out';
+  text: string;
+  images?: string[];
+  buttons?: WaButton[];
+  list?: { button: string; rows: WaRow[] };
+  /** For an inbound tap: the id of the button or row chosen. */
+  payload?: string;
+  /** Business-initiated messages need an approved template outside the 24-hour window. */
+  template?: string;
+  createdAt: ISODate;
+}
+/** Where the maker is in a multi-step conversation (quote, dispatch, onboarding…). */
+export interface WaFlow { kind: string; step: string; data: Record<string, unknown> }
+export interface WaSession { userId: ID; flow?: WaFlow; updatedAt: ISODate }

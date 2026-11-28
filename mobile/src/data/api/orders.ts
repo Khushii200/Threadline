@@ -508,7 +508,12 @@ export function dispatchTx(d: DB, a: Actor, id: T.ID, tracking: { carrier: strin
 
 // Designer commands
 export async function markFabricSent(id: T.ID, note: string) {
-  return write((d) => { const a = actorOf(d); const o = orderFor(d, a, id); move(d, o, a, 'fabric_sent'); update(d, o, a, 'progress', note || 'Fabric sent to the maker.'); });
+  return write((d) => {
+    const a = actorOf(d); const o = orderFor(d, a, id);
+    move(d, o, a, 'fabric_sent');
+    update(d, o, a, 'progress', note || 'Fabric sent to the maker.');
+    notify(d, { recipientProfileId: o.makerId, event: 'fabric_sent', title: `${designerName(d, o.designerId)} sent the fabric for ${o.code}`, body: note || 'Fabric sent.', deepLink: `/order/${o.id}`, needsAction: true });
+  });
 }
 
 export async function approveSample(id: T.ID) {
@@ -520,6 +525,7 @@ export async function approveSample(id: T.ID) {
     txn(d, o, 'release_sample', s.sample, 'Sample approved', a.userId);
     d.sampleReviews.push({ id: newId('sr'), orderId: o.id, decision: 'approved', revisionNo: o.sampleRevisions, createdAt: nowIso() });
     update(d, o, a, 'system', `Sample approved.${s.sample ? ` ${formatINR(s.sample)} released to ${makerName(d, o.makerId)}.` : ''}`);
+    notify(d, { recipientProfileId: o.makerId, event: 'sample_approved', title: `${designerName(d, o.designerId)} approved the sample for ${o.code}`, body: 'Start the full run.', deepLink: `/order/${o.id}`, needsAction: true });
   });
 }
 
@@ -546,6 +552,7 @@ export async function respondToDelay(id: T.ID, accept: boolean) {
     if (accept) {
       o.revisedDueDate = o.pendingDelay.newDate;
       update(d, o, a, 'system', `New date accepted: ${new Date(o.pendingDelay.newDate).toDateString().slice(4, 15)}.`);
+      notify(d, { recipientProfileId: o.makerId, event: 'delay_accepted', title: `${designerName(d, o.designerId)} accepted your new date for ${o.code}`, body: '', deepLink: `/order/${o.id}`, needsAction: false });
       o.pendingDelay = undefined;
     } else {
       o.pendingDelay = undefined;

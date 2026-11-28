@@ -52,6 +52,8 @@ export interface Tables {
   auditLog: T.AuditEntry[];
   recentViews: T.RecentView[];
   orderNotes: T.OrderNote[];
+  waMessages: T.WaMessage[];
+  waSessions: T.WaSession[];
 }
 
 export interface DB extends Tables {
@@ -62,7 +64,7 @@ export interface DB extends Tables {
 }
 
 const KEY = 'threadline.localdb';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 let db: DB | null = null;
 const listeners = new Set<() => void>();

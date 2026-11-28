@@ -51,6 +51,9 @@ function Shell() {
   const signedIn = !!session;
   const kind = session?.activeKind;
   const needsRole = signedIn && !kind && !session?.isOps;
+  // Makers use Threadline on WhatsApp. Someone who signed up from the maker door goes straight
+  // to the chat, where the assistant sets up their page.
+  const whatsapp = kind === 'maker' || (needsRole && session?.user.joinIntent === 'maker');
 
   // Route guards must not run before we know who is signed in, or every deep link / refresh
   // would be redirected while the session is still loading.
@@ -74,7 +77,7 @@ function Shell() {
             <Stack.Screen name="login" />
             <Stack.Screen name="otp" />
           </Stack.Protected>
-          <Stack.Protected guard={needsRole}>
+          <Stack.Protected guard={needsRole && !whatsapp}>
             <Stack.Screen name="role" />
           </Stack.Protected>
           <Stack.Protected guard={kind === 'designer'}>
@@ -92,11 +95,8 @@ function Shell() {
             <Stack.Screen name="inspect/[id]" />
             <Stack.Screen name="reorder/[orderId]" />
           </Stack.Protected>
-          <Stack.Protected guard={kind === 'maker'}>
-            <Stack.Screen name="(maker)" />
-            <Stack.Screen name="maker-onboarding" />
-            <Stack.Screen name="request/[id]" />
-            <Stack.Screen name="quote/[briefId]" />
+          <Stack.Protected guard={whatsapp}>
+            <Stack.Screen name="wa" />
           </Stack.Protected>
           <Stack.Protected guard={!!session?.isOps}>
             <Stack.Screen name="ops" />

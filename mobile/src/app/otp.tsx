@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { getSession, OTP_RESEND_SECONDS, OTP_TTL_MIN, requestOtp, switchProfile, verifyOtp } from '@/data/api/auth';
+import { getSession, markMakerSignup, OTP_RESEND_SECONDS, OTP_TTL_MIN, requestOtp, switchProfile, verifyOtp } from '@/data/api/auth';
 import { backendMode, DEV_OTP } from '@/data/backend';
 import { errorMessage, useAction } from '@/data/hooks';
 import { Button, Notice, OtpInput, Screen, Text, TopBar, useToast } from '@/ui';
@@ -30,7 +30,7 @@ export default function Otp() {
         const notice = await openChosenSide(as);
         await qc.invalidateQueries();
         toast.show(notice ?? (isNew ? 'Phone verified. Welcome to Threadline.' : 'Welcome back.'));
-        if (notice === undefined && (as === 'designer' || as === 'maker')) {
+        if (notice === undefined && as === 'designer') {
           const s = await getSession();
           if (s && !s.activeKind && !s.isOps) return router.replace({ pathname: '/role', params: { as } });
         }
@@ -85,7 +85,11 @@ async function openChosenSide(as?: string): Promise<string | undefined> {
   if (s.activeKind === as) return undefined;
   const own = as === 'designer' ? s.designers[0] : s.makers[0];
   if (own) { await switchProfile(own.id); return undefined; }
-  if (!s.designers.length && !s.makers.length) return undefined; // brand new: the role step asks for a name
+  if (!s.designers.length && !s.makers.length) {
+    // Brand new. Makers go straight to the WhatsApp chat; designers get the role step for their name.
+    if (as === 'maker') await markMakerSignup();
+    return undefined;
+  }
   const other = as === 'designer' ? 'maker' : 'designer';
   return `This number has a ${other} profile, so we opened that. You can add a ${as} profile from Account.`;
 }

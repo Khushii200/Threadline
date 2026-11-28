@@ -68,6 +68,15 @@ export async function signOut() {
 }
 
 /** Developer-only: sign in as a seeded demo person (labelled in the UI). */
+/** Someone signing up from the maker door: makers use Threadline on WhatsApp, so no role screen. */
+export async function markMakerSignup() {
+  return write((d) => {
+    const user = d.users.find((u) => u.id === d.session.userId);
+    if (!user) throw new AppError('Your session has ended. Log in again.', 'unauthenticated');
+    if (!user.activeProfileKind) user.joinIntent = 'maker';
+  });
+}
+
 export async function demoSignIn(userId: ID) {
   return write((d) => {
     if (!d.users.some((u) => u.id === userId && u.isDemo)) throw new AppError('That demo account does not exist.');
